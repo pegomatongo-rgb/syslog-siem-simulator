@@ -2,6 +2,8 @@
 
 A small, working SIEM (Security Information and Event Management system) built from scratch in Python. It receives syslog from machines on the network, parses each line into structured fields, checks the IPs against threat-intelligence feeds, runs detection rules, and stores everything in SQLite with full-text search. A web dashboard shows alerts and trends and lets you hunt through the logs with a Lucene/Kibana-style query language.
 
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/pegomatongo-rgb/syslog-siem-simulator?quickstart=1)
+
 ![Dashboard: summary tiles, logs over time with malicious traffic highlighted, top suspicious IPs and recent alerts](docs/dashboard.png)
 
 ## What it does
@@ -27,7 +29,13 @@ flowchart LR
 - **Search:** SQLite FTS5 full-text index plus field queries, CIDR ranges, number ranges and boolean logic, compiled to parameterized SQL.
 - **Dashboard:** summary tiles, a timeline, top suspicious IPs, recent alerts, search and a detail view for each log. Light and dark themes, keyboard accessible, and a table view for every chart.
 
-## Quick start
+## Try it in your browser
+
+Click **Open in GitHub Codespaces** above (you need a free GitHub account). GitHub starts a copy of the project in the cloud, adds an hour of simulated history, keeps live demo traffic flowing and opens the dashboard in a new tab. The first start takes a minute or two. If the tab doesn't open by itself, open the **Ports** tab and click the globe icon next to port 8000.
+
+The codespace runs on your own free monthly Codespaces hours, stops by itself after 30 minutes without use, and can be deleted at [github.com/codespaces](https://github.com/codespaces).
+
+## Run it on your own computer
 
 Requires Python 3.11 or newer.
 

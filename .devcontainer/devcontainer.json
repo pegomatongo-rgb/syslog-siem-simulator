@@ -1,0 +1,23 @@
+{
+  "name": "SIEM Simulator",
+  "image": "mcr.microsoft.com/devcontainers/python:3-3.14",
+  "postCreateCommand": "python -m venv Backend/.venv && Backend/.venv/bin/pip install --quiet --disable-pip-version-check -r Backend/requirements.txt",
+  "postAttachCommand": {
+    "siem": "bash .devcontainer/start.sh"
+  },
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": {
+      "label": "SIEM dashboard",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "customizations": {
+    "codespaces": {
+      "openFiles": ["README.md"]
+    },
+    "vscode": {
+      "extensions": ["ms-python.python"]
+    }
+  }
+}
