@@ -5,7 +5,7 @@
     "ghcr.io/devcontainers/features/sshd:1": {}
   },
   "postCreateCommand": "python -m venv Backend/.venv && Backend/.venv/bin/pip install --quiet --disable-pip-version-check -r Backend/requirements.txt",
-  "postStartCommand": "setsid nohup bash .devcontainer/start.sh > /tmp/siem.log 2>&1 < /dev/null &",
+  "postStartCommand": "bash .devcontainer/start.sh --daemon",
   "postAttachCommand": {
     "siem": "bash .devcontainer/start.sh --attach"
   },
