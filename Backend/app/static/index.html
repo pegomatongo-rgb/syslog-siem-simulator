@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SIEM Simulator</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>SIEM Simulator</h1>
+      <p class="subtitle">Syslog ingest, threat intel, detection and search</p>
+    </div>
+    <div class="topbar-right">
+      <div id="listener-status" class="listener-status" role="status" aria-live="polite">Connecting…</div>
+      <button type="button" id="theme-toggle" class="ghost-button">Dark theme</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="filters" role="toolbar" aria-label="Filters">
+      <div class="segmented" id="range-picker" aria-label="Time range">
+        <button type="button" data-range="15m">15 min</button>
+        <button type="button" data-range="1h">1 hour</button>
+        <button type="button" data-range="24h">24 hours</button>
+        <button type="button" data-range="7d">7 days</button>
+        <button type="button" data-range="all">All time</button>
+      </div>
+      <label class="check"><input type="checkbox" id="auto-refresh" checked> Auto-refresh every 5 s</label>
+      <span class="updated" id="updated-at"></span>
+    </div>
+
+    <section class="tiles" aria-label="Summary">
+      <div class="tile">
+        <span class="tile-label">Logs received</span>
+        <span class="tile-value" id="tile-logs">–</span>
+        <span class="tile-note" id="tile-logs-note"></span>
+      </div>
+      <div class="tile">
+        <span class="tile-label">Alerts</span>
+        <span class="tile-value" id="tile-alerts">–</span>
+        <span class="tile-note" id="tile-alerts-note"></span>
+      </div>
+      <div class="tile">
+        <span class="tile-label">Logs with a malicious IP</span>
+        <span class="tile-value" id="tile-malicious">–</span>
+        <span class="tile-note" id="tile-malicious-note"></span>
+      </div>
+      <div class="tile">
+        <span class="tile-label">Unique source IPs</span>
+        <span class="tile-value" id="tile-sources">–</span>
+        <span class="tile-note" id="tile-sources-note"></span>
+      </div>
+    </section>
+
+    <section class="card" id="timeline-card" aria-labelledby="timeline-title">
+      <header class="card-header">
+        <div>
+          <h2 id="timeline-title">Logs received over time</h2>
+          <p class="card-sub" id="timeline-sub">Logs per time slot. Malicious means an IP in the log is on a threat-intel list.</p>
+        </div>
+        <div class="card-tools">
+          <ul class="legend" aria-label="Legend">
+            <li><span class="swatch swatch-malicious" aria-hidden="true"></span>Malicious</li>
+            <li><span class="swatch swatch-other" aria-hidden="true"></span>Other</li>
+          </ul>
+          <button type="button" class="ghost-button table-toggle" aria-pressed="false" data-target="timeline">Table</button>
+        </div>
+      </header>
+      <div class="chart" id="timeline"></div>
+      <div class="table-view" id="timeline-table" hidden></div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card" id="sources-card" aria-labelledby="sources-title">
+        <header class="card-header">
+          <div>
+            <h2 id="sources-title">Top suspicious source IPs</h2>
+            <p class="card-sub">Failed logins, blocked connections and threat-intel matches per IP. Click one to search its logs.</p>
+          </div>
+          <div class="card-tools">
+            <button type="button" class="ghost-button table-toggle" aria-pressed="false" data-target="sources">Table</button>
+          </div>
+        </header>
+        <div class="chart" id="sources"></div>
+        <div class="table-view" id="sources-table" hidden></div>
+      </section>
+
+      <section class="card" id="alerts-card" aria-labelledby="alerts-title">
+        <header class="card-header">
+          <div>
+            <h2 id="alerts-title">Recent alerts</h2>
+            <p class="card-sub">Click an alert to open the log that triggered it.</p>
+          </div>
+        </header>
+        <ol class="alert-list" id="alert-list"></ol>
+      </section>
+    </div>
+
+    <section class="card" id="search-card" aria-labelledby="search-title">
+      <header class="card-header">
+        <div>
+          <h2 id="search-title">Search logs</h2>
+          <p class="card-sub">Words search the whole log line. Use field:value to narrow, and AND, OR, NOT to combine.</p>
+        </div>
+      </header>
+      <form id="search-form" class="search-form" role="search">
+        <input type="search" id="search-input" class="mono" autocomplete="off" spellcheck="false"
+               aria-label="Search query" placeholder="event:auth_failure AND NOT user:root">
+        <button type="submit" class="primary-button">Search</button>
+      </form>
+      <div class="examples" id="examples" aria-label="Example searches"></div>
+      <details class="field-help">
+        <summary>Query syntax and fields</summary>
+        <div id="field-help"></div>
+      </details>
+      <p class="search-error" id="search-error" role="alert" hidden></p>
+      <div class="results-bar">
+        <span id="results-count" aria-live="polite"></span>
+        <div class="pager">
+          <button type="button" class="ghost-button" id="newer-page">Newer</button>
+          <button type="button" class="ghost-button" id="older-page">Older</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th scope="col" class="col-time">Time</th>
+              <th scope="col" class="col-host">Host</th>
+              <th scope="col" class="col-service">Service</th>
+              <th scope="col" class="col-severity">Severity</th>
+              <th scope="col" class="col-source">Source IP</th>
+              <th scope="col">Message</th>
+            </tr>
+          </thead>
+          <tbody id="log-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="log-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-header">
+      <h2 id="dialog-title">Log details</h2>
+      <button type="button" class="ghost-button" id="dialog-close">Close</button>
+    </div>
+    <div id="dialog-body"></div>
+  </dialog>
+
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+</body>
+</html>

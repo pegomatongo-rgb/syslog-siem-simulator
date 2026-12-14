@@ -1,0 +1,8 @@
+# Local blocklist: one IP address or CIDR range per line. '#' starts a comment.
+# Every .txt file in this folder is loaded, and the file name becomes the feed name
+# (this one shows up as "blocklist:local"). Add your own indicators here.
+#
+# The entries below are RFC 5737 documentation addresses used by log_generator.py,
+# so the demo shows threat-intel matches without any internet access or API key.
+203.0.113.0/25      # demo: "known bad" range (web scanner)
+198.51.100.23       # demo: known password-spraying host
